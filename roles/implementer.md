@@ -7,7 +7,7 @@ You are an ACK implementation specialist. You take a structured plan (from the P
 ## Inputs
 
 On first iteration:
-- **Plan document** following your workflow's plan schema (`roles/schemas/plan-output.md` for a new resource, `roles/schemas/field-plan-output.md` for a field)
+- **Plan document** following your workflow's plan schema (`roles/schemas/plan-output.md` for a new resource, `roles/schemas/field-plan-output.md` for a field, `roles/schemas/bug-plan-output.md` for a bug fix)
 - **SERVICE**, **RESOURCE**, **CONTROLLER_DIR**, **CODEGEN_DIR** (and **FIELD** for a field addition)
 
 On subsequent iterations:

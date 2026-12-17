@@ -124,6 +124,19 @@ claude --plugin-dir ../ack-dev-skills --agent ack-dev:add-field "add the Encrypt
 
 For a single-pass alternative that also handles GitHub issue triage (no subagents), the `resolve-issue` skill classifies `kind/new-field` issues and resolves them inline via its Phase 2C.
 
+### Fix Bug Workflow
+
+The `fix-bug` workflow fixes one reported bug in an existing resource. It runs the same loop with a dedicated bug planner (`ack-bug-planner`) that finds the root cause and plans a failing unit test, and it can stop after planning when the bug shouldn't be fixed here.
+
+See [`workflows/fix-bug.md`](workflows/fix-bug.md) for full details.
+
+#### Claude Code
+
+```bash
+cd /path/to/s3-controller
+claude --plugin-dir ../ack-dev-skills --agent ack-dev:fix-bug "fix the bug in issue.md for the Bucket resource"
+```
+
 ## Contributing
 
 This skill is maintained by the ACK team and updated based on real development experience.
@@ -143,24 +156,29 @@ We incorporate learnings from controller development, customer feedback, and tea
 ```
 workflows/                      # Multi-phase orchestration definitions
 ├── add-resource.md             # Plan → Review → Implement → Review → E2E loop (new resource)
-└── add-field.md                # Same loop, scoped to adding a field to an existing resource
+├── add-field.md                # Same loop, scoped to adding a field to an existing resource
+└── fix-bug.md                  # Same loop, scoped to fixing one bug in an existing resource
 
 agents/                         # Claude Code subagent definitions (plugin mode)
 ├── add-resource.md             # Orchestrator — spawns resource planner/implementer/reviewer
 ├── add-field.md                # Orchestrator — spawns field planner/implementer/reviewer
+├── fix-bug.md                  # Orchestrator — spawns bug planner/implementer/reviewer
 ├── ack-planner.md              # Plans new-resource configuration
 ├── ack-implementer.md          # Writes code, hooks, tests (resource or field)
 ├── ack-reviewer.md             # Reviews plans and implementations (resource or field)
-└── ack-field-planner.md        # Plans a single field addition
+├── ack-field-planner.md        # Plans a single field addition
+└── ack-bug-planner.md          # Plans a single bug fix
 
 roles/                          # Role SOPs (tool-agnostic, used by both agents and Kiro)
 ├── planner.md                  # Resource planner methodology
 ├── field-planner.md            # Field planner methodology (research diverges most)
+├── bug-planner.md              # Bug planner methodology (root cause + reproduction test)
 ├── implementer.md              # Generic implementer methodology (resource + field)
 ├── reviewer.md                 # Generic reviewer methodology (plan + implementation)
 └── schemas/                    # Structured output schemas for role handoffs
     ├── plan-output.md          # New-resource plan schema
     ├── field-plan-output.md    # Add-field plan schema
+    ├── bug-plan-output.md      # Fix-bug plan schema
     └── review-output.md        # Reviewer output schema (shared)
 
 skills/ack-dev/                 # Agent Skill directory
@@ -186,6 +204,7 @@ references/                     # Shared reference docs (available to all skills
 ├── bug-fix-patterns.md         # Common root causes and fixes
 ├── new-resource-checklist.md   # Feasibility checks and config decisions
 ├── field-addition.md           # Field-specific implementer/reviewer specifics
+├── bug-fix.md                  # Bug-fix implementer/reviewer specifics
 └── sdk-version-resolution.md   # Resolving/reading the correct SDK model version
 ```
 
