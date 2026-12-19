@@ -30,7 +30,11 @@ Do not trust the report's diagnosis. Trace the code path in CONTROLLER_DIR and c
 ### Step 4: Decide FIX or STOP
 
 STOP instead of planning a fix when any of these holds:
-- **Already fixed**: the code at HEAD no longer has the bug.
+- **Already fixed**: the code at HEAD no longer has the bug. Find the change that fixed it:
+  - Run `git log -S '<string>' -- <file>` or `git log -L <start>,<end>:<file>` on the lines that fix it, in CONTROLLER_DIR, or in CODEGEN_DIR or `$CODEGEN_DIR/../runtime` if the fix came from there.
+  - Read the PR number from the commit subject, which ends in `(#N)` for squash merges, and cite it as `aws-controllers-k8s/<repo>#N`.
+  - Run `git tag --contains <sha> | sort -V | head -1` for the first release that has it.
+  - If no single commit fixed it, say so and cite the commit that last changed the lines.
 - **Not a bug**: the behavior is expected (e.g., an external writer keeps changing a declared field) or out of ACK's scope (data plane).
 - **Fix belongs elsewhere**: the root cause is in the ACK runtime or the code-generator.
 - **Needs a human decision**: the fix changes the primary key, adds `is_immutable` to a field that is mutable in a released version, changes how `sdkFind`/ReadOne/ReadMany selects the resource, touches adoption, or could make an existing CR act on a different AWS resource after upgrade.

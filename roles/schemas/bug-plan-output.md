@@ -8,7 +8,7 @@ This schema is for fixing **one reported bug in an existing resource**. It is th
 
 ## Outcome: FIX | STOP
 
-The first line of the document must be exactly `## Outcome: FIX` or `## Outcome: STOP`; the workflow reads it. The next line gives the reason in one sentence. STOP reasons are listed in Step 4 of `roles/bug-planner.md`.
+The first line of the document must be exactly `## Outcome: FIX` or `## Outcome: STOP`; the workflow reads it. The next line gives the reason in one sentence. STOP reasons are listed in Step 4 of `roles/bug-planner.md`. The workflow posts that line on the issue. For **Already fixed**, it must name the fix, for example: `Already fixed by aws-controllers-k8s/eks-controller#123 (abc1234), first released in v1.9.0.`
 
 ## Bug Summary
 
