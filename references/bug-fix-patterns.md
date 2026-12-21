@@ -197,3 +197,46 @@ There is a matching `deletable.when` for delete-state guards. `updateable.when` 
 **Root Cause:** A nil-vs-default delta routes into an update whose request is built from the spec. The spec has nothing to send, so the API rejects the request. Because the update fails, late-init never runs (Pattern 12), and the delta never closes.
 
 **Fix:** Skip the call when the desired value is nil or empty and the API rejects that, e.g. `if delta.DifferentAt("Spec.X") && len(desired.ko.Spec.X) > 0`. The update then succeeds, and late-init records the AWS value in the same reconcile. When a custom update builds a separate request per changed path, check that the request carries something before calling the API.
+
+## Pattern 14: Nil Pointer Panic After a Tolerated Error
+
+**Symptoms:** The controller panics right after an AWS call that returned an error the hook means to accept (e.g. a "not found" for an optional sub-resource).
+
+**Root Cause:** `if err != nil { if code != tolerated { return err } }` falls through on the tolerated code, and the next line dereferences the nil response.
+
+**Fix:** Return, or nil-guard the response, inside the tolerated branch.
+
+## Pattern 15: "Already Exists but Not Managed by ACK" on a Resource ACK Just Created
+
+**Symptoms:** Creating a resource reports that it already exists and is not managed by ACK, although ACK created it.
+
+**Root Cause:** The `sdkFind`/ReadMany identity check is tautological or too loose, e.g. it mutates the candidate before comparing it with the spec's identity.
+
+**Fix:** Compare each candidate with the spec's identity before changing anything on it.
+
+## Pattern 16: Adopted Resource Never Converges While Reporting Synced
+
+**Symptoms:** After adoption, `ACK.ResourceSynced` is `True` while AWS stays out of the declared state.
+
+**Root Cause:** In custom find hooks `ko` starts as a DeepCopy of desired. When AWS reports the feature absent and the hook only clears a sibling field, the desired value survives into the observed object, so the delta is always empty (#2965).
+
+**Fix:** Set the observed value explicitly when AWS reports the feature absent, but only when the user set the field:
+
+```go
+} else {
+    ko.Spec.ObjectLockConfiguration = nil
+    if ko.Spec.ObjectLockEnabledForBucket != nil {
+        ko.Spec.ObjectLockEnabledForBucket = aws.Bool(false)
+    }
+}
+```
+
+Writing `false` unconditionally creates a permanent nil-vs-false delta for every resource that never set the field.
+
+## Pattern 17: Nested Field Dropped or Never Round-Tripped
+
+**Symptoms:** A nested field set at create is silently dropped, or never read back.
+
+**Root Cause:** Field configuration in `generator.yaml` applies only to the node it names. A dotted path needs configuration at every level, not only at the leaf.
+
+**Fix:** Declare each level of the path, as described in the [generator.yaml Reference](generator-yaml-reference.md).

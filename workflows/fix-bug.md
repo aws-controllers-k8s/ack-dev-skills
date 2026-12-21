@@ -118,7 +118,7 @@ Report to the user:
 5. **Sibling resources**: from the plan's Implementation Notes
 6. **Next steps**:
    - Squash commits
-   - Open PR with a `fix:` commit message and a description written per [pr-description.md](../skills/ack-dev/references/pr-description.md) — bug fixes warrant a patch semver bump
+   - Open PR with a commit message of `fix: <what changed>`, a 1-2 sentence body giving the root cause, and a `Fixes <org>/<repo>#<issue>` line, each line at most 72 columns. Push it from a feature branch, never your fork's default branch, which closes the issue on push. Write the description per [pr-description.md](../skills/ack-dev/references/pr-description.md) — bug fixes warrant a patch semver bump
 
 ## Claude Code Execution
 

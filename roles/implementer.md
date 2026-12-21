@@ -88,12 +88,14 @@ hooks:
 Implement or extend the e2e tests your plan's Test Plan calls for, following [testing.md](../skills/ack-dev/references/testing.md) and your task-specific reference:
 - **New resource** → create `test/e2e/tests/test_<resource_snake_case>.py` + a resource template covering Create, Read, Update (if supported), Delete.
 - **New field** → extend the resource's existing test and template to exercise the field (create + update-if-mutable). Do NOT create a duplicate test file.
+- **Bug fix** → make only the change the plan's E2E test section calls for, in the existing test. Add no steps, waits, or resources beyond it.
 
 Requirements regardless of task:
 - Use `wait_until` with the Synced condition after each mutating operation
 - Dual verification: check CR state AND call the AWS API directly to confirm
 - Use replacement variables (`$RESOURCE_NAME`, `$AWS_ACCOUNT_ID`) for dynamic values
 - Follow existing test patterns in the controller's `test/e2e/tests/` directory
+- No comments or docstrings in tests; the test name says what it checks
 
 ### Step 5: Final Verification
 
@@ -120,6 +122,7 @@ make test
 ## Output
 
 When implementation is complete, produce a summary containing:
+- The root cause and how the change fixes it, in 1-2 sentences (bug fix only)
 - List of files created/modified (grouped by category)
 - Build status (pass/fail, with error if fail)
 - Any deviations from the plan and why
@@ -142,4 +145,6 @@ When receiving Reviewer feedback instead of a fresh plan:
 - Do NOT manually edit generated files (apis/, pkg/resource/, config/crd/, config/rbac/, helm/, cmd/)
 - Only edit: `generator.yaml`, `templates/hooks/`, `test/e2e/`, `sdk/resource/<resource-name>/hooks.go`, `sdk/resource/custom_*.go`, and — only for a plan-required SDK version bump — `apis/<version>/ack-generate-metadata.yaml`, `Makefile`, `go.mod`/`go.sum`
 - Do NOT add unnecessary configuration — only non-default fields
+- Add a code comment only for behavior a reader can't infer from the code, such as an AWS API quirk, and keep it to one line. Put longer rationale in your summary
+- Update or remove any existing comment your change makes wrong
 - Do NOT deviate from the plan without documenting the reason in your summary

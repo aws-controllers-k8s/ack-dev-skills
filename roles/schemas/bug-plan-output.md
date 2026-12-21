@@ -8,7 +8,7 @@ This schema is for fixing **one reported bug in an existing resource**. It is th
 
 ## Outcome: FIX | STOP
 
-The first line of the document must be exactly `## Outcome: FIX` or `## Outcome: STOP`; the workflow reads it. The next line gives the reason in one sentence. STOP reasons are listed in Step 4 of `roles/bug-planner.md`.
+The first line of the document must be exactly `## Outcome: FIX` or `## Outcome: STOP`; the workflow reads it. The next line gives the reason in one sentence. STOP reasons are listed in Step 4 of `roles/bug-planner.md`. The workflow posts that line on the issue. For **Already fixed**, it must name the fix, for example: `Already fixed by aws-controllers-k8s/eks-controller#123 (abc1234), first released in v1.9.0.`
 
 ## Bug Summary
 
@@ -39,8 +39,8 @@ What the code does today and why it produces the symptom, with `file:line` for e
 ### E2E test
 
 - **Existing e2e test to extend:** path (e.g., `test/e2e/tests/test_<resource>.py`), or a new test if none exists
-- **Coverage to add:** the steps and assertions that exercise the previously broken path
+- **Coverage to add:** the smallest change to the test's input and assertions that exercises the previously broken path (see Step 6 of `roles/bug-planner.md`)
 
 ## Implementation Notes
 
-Sibling resources with the same bug, other resources the report mentions, and anything else the Implementer or Reviewer needs.
+Sibling resources with the same bug, defects found outside the changed block, other resources the report mentions, and anything else the Implementer or Reviewer needs. Defects inside the changed block go in the Fix table.

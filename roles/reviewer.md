@@ -150,6 +150,7 @@ Check `test/e2e/tests/test_<resource>.py` and `test/e2e/resources/<resource>.yam
 - [ ] Appropriate wait/timeout values (default for normal resources, extended for slow-provisioning)
 - [ ] Replacement variables used for dynamic values (`$RESOURCE_NAME`, etc.)
 - [ ] Follows patterns of existing tests in the controller
+- [ ] Bug fix: the e2e change is only what the plan's E2E test section calls for, with no extra steps, waits or resources, and no comments or docstrings
 - [ ] PR Review Mode: a test added with a bug fix fails on the base build (see [Regression Tests Must Fail on the Unfixed Controller](../skills/ack-dev/references/testing.md))
 
 ### 6. Golden Rules and Review Lessons
@@ -163,7 +164,9 @@ Check the implementation against the Golden Rules in the [ack-dev skill](../skil
 - [ ] A field that becomes compared (a new read-path mapping, a removed `compare.is_ignored`, a setter moved to another field) changes existing CRs. Check the observed value's format against what users write (case, ordering, defaults; bug-fix-patterns Pattern 1), a CR that leaves the field unset (Pattern 13; testing.md "Bugs that only appear after an upgrade"), and that the PR body states what changes on the first reconcile after the upgrade ([pr-description.md](../skills/ack-dev/references/pr-description.md), slot 3 "Behaviour changes")
 - [ ] All stuttering fields renamed (top-level, nested, Status); printer columns, hooks and e2e use the new JSON names
 - [ ] Every ACK-managed ID/ARN field, nested and list included, has `references`
-- [ ] Comments match the code; no overstated guarantees; cited upstream issues are open and accurate
+- [ ] New code comments are one line and explain behavior the code can't show; longer rationale is in the PR. Existing comments still match the code
+- [ ] Bug fix: other defects in the code block the fix changes, such as an unguarded dereference, are fixed too
+- [ ] No overstated guarantees; cited upstream issues are open and accurate
 
 ### 7. Plan Compliance
 
