@@ -39,8 +39,8 @@ What the code does today and why it produces the symptom, with `file:line` for e
 ### E2E test
 
 - **Existing e2e test to extend:** path (e.g., `test/e2e/tests/test_<resource>.py`), or a new test if none exists
-- **Coverage to add:** the steps and assertions that exercise the previously broken path
+- **Coverage to add:** the smallest change to the test's input and assertions that exercises the previously broken path (see Step 6 of `roles/bug-planner.md`)
 
 ## Implementation Notes
 
-Sibling resources with the same bug, other resources the report mentions, and anything else the Implementer or Reviewer needs.
+Sibling resources with the same bug, defects found outside the changed block, other resources the report mentions, and anything else the Implementer or Reviewer needs. Defects inside the changed block go in the Fix table.
